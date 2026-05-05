@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BuiltByJuliano</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#080808;
+  --surface:#0f0f0f;
+  --card:#141414;
+  --white:#f0ede8;
+  --muted:rgba(240,237,232,0.4);
+  --accent:#e8ff47;
+  --border:rgba(240,237,232,0.07);
+  --font-display:'Syne',sans-serif;
+  --font-serif:'Instrument Serif',serif;
+  --font-body:'Space Grotesk',sans-serif;
+}
+html{scroll-behavior:smooth;}
+section[id],div[id]{scroll-margin-top:80px;}
+body{
+  background:var(--bg);
+  color:var(--white);
+  font-family:var(--font-body);
+  font-weight:300;
+  overflow-x:hidden;
+  cursor:none;
+}
+
+.cursor{
+  position:fixed;
+  width:10px;height:10px;
+  background:var(--accent);
+  border-radius:50%;
+  pointer-events:none;
+  z-index:9999;
+  transform:translate(-50%,-50%);
+  mix-blend-mode:difference;
+  transition:width 0.2s,height 0.2s;
+}
+.cursor-ring{
+  position:fixed;
+  width:36px;height:36px;
+  border:1px solid rgba(232,255,71,0.35);
+  border-radius:50%;
+  pointer-events:none;
+  z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:width 0.2s,height 0.2s;
+  mix-blend-mode:difference;
+}
+
+canvas#bg{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  opacity:0.55;
+}
+
+nav{
+  position:fixed;
+  top:0;left:0;right:0;
+  z-index:100;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:1.75rem 3rem;
+}
+.nav-logo{
+  font-family:var(--font-display);
+  font-weight:800;
+  font-size:1.05rem;
+  letter-spacing:-0.01em;
+  color:var(--white);
+  text-decoration:none;
+}
+.nav-logo span{color:var(--accent);}
+.nav-links{display:flex;gap:2.5rem;list-style:none;}
+.nav-links a{
+  font-size:0.72rem;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:var(--muted);
+  text-decoration:none;
+  transition:color 0.2s;
+}
+.nav-links a:hover{color:var(--white);}
+
+.hero{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:0 3rem;
+  position:relative;
+  z-index:1;
+}
+.hero-eyebrow{
+  font-size:0.65rem;
+  letter-spacing:0.25em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:2rem;
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  opacity:0;
+  animation:reveal 1s ease forwards 0.3s;
+}
+.eyebrow-line{width:32px;height:0.5px;background:var(--muted);}
+
+.hero-title{
+  font-family:var(--font-display);
+  font-weight:800;
+  font-size:clamp(3.5rem,9vw,9rem);
+  line-height:0.9;
+  letter-spacing:-0.03em;
+  overflow:hidden;
+  margin-bottom:0.5rem;
+}
+.hero-title .line{
+  display:block;
+  opacity:0;
+  transform:translateY(100%);
+  animation:slideUp 0.9s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+.hero-title .line:nth-child(1){animation-delay:0.5s;}
+.hero-title .line:nth-child(2){animation-delay:0.65s;}
+.hero-title .line:nth-child(3){animation-delay:0.8s;}
+.hero-title .highlight{
+  font-family:var(--font-serif);
+  font-style:italic;
+  font-weight:400;
+  color:var(--accent);
+}
+
+.hero-bottom{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  margin-top:3rem;
+  opacity:0;
+  animation:reveal 1s ease forwards 1.1s;
+}
+.hero-desc{font-size:0.9rem;color:var(--muted);max-width:340px;line-height:1.8;}
+.hero-cta{
+  display:inline-flex;
+  align-items:center;
+  gap:0.6rem;
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:0.8rem;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--bg);
+  background:var(--accent);
+  text-decoration:none;
+  padding:1rem 2rem;
+  transition:all 0.25s;
+}
+.hero-cta:hover{background:var(--white);transform:translateY(-2px);}
+
+.marquee-wrap{
+  position:relative;z-index:1;
+  overflow:hidden;
+  border-top:0.5px solid var(--border);
+  border-bottom:0.5px solid var(--border);
+  padding:1rem 0;
+  background:var(--surface);
+}
+.marquee-track{
+  display:flex;
+  animation:marquee 18s linear infinite;
+  white-space:nowrap;
+  width:max-content;
+}
+.marquee-item{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:0.68rem;
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  color:var(--muted);
+  padding:0 2.5rem;
+  display:inline-flex;
+  align-items:center;
+  gap:2rem;
+}
+.marquee-dot{width:5px;height:5px;background:var(--accent);border-radius:50%;flex-shrink:0;}
+
+section.main{padding:7rem 3rem;position:relative;z-index:1;}
+
+.section-tag{
+  font-size:0.62rem;
+  letter-spacing:0.25em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin-bottom:2rem;
+  display:flex;
+  align-items:center;
+  gap:1rem;
+}
+.section-tag::before{content:'';width:20px;height:1px;background:var(--accent);}
+
+.work-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  margin-bottom:4rem;
+}
+.work-heading{
+  font-family:var(--font-display);
+  font-weight:800;
+  font-size:clamp(2.5rem,5vw,5rem);
+  letter-spacing:-0.03em;
+  line-height:0.95;
+}
+.work-heading em{
+  font-family:var(--font-serif);
+  font-style:italic;
+  font-weight:400;
+  color:var(--accent);
+  font-size:1.1em;
+}
+.work-note{font-size:0.82rem;color:var(--muted);max-width:260px;line-height:1.7;text-align:right;}
+
+.work-grid{
+  display:grid;
+  grid-template-columns:1.4fr 1fr;
+  grid-template-rows:auto auto;
+  gap:2px;
+}
+.work-card{
+  background:var(--card);
+  position:relative;
+  overflow:hidden;
+}
+.work-card:first-child{grid-row:1/3;min-height:560px;}
+.work-card:not(:first-child){min-height:274px;}
+
+.work-card-num{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:var(--font-display);
+  font-weight:800;
+  font-size:14rem;
+  letter-spacing:-0.05em;
+  color:rgba(240,237,232,0.04);
+  user-select:none;
+  transition:transform 0.6s cubic-bezier(0.16,1,0.3,1),color 0.4s;
+  line-height:1;
+}
+.work-card:hover .work-card-num{transform:scale(1.08);color:rgba(232,255,71,0.06);}
+
+.work-card-content{
+  position:absolute;
+  bottom:0;left:0;right:0;
+  padding:2rem;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  background:linear-gradient(to top,rgba(8,8,8,0.7) 0%,transparent 100%);
+}
+.work-card-tag{font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent);margin-bottom:0.4rem;}
+.work-card-title{font-family:var(--font-display);font-weight:700;font-size:1.5rem;letter-spacing:-0.02em;line-height:1;}
+.work-arrow{
+  width:36px;height:36px;
+  border:0.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--muted);
+  font-size:1.1rem;
+  transition:all 0.3s;
+  flex-shrink:0;
+}
+.work-card:hover .work-arrow{background:var(--accent);color:var(--bg);border-color:var(--accent);}
+
+.services-section{background:var(--surface);}
+.services-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:3rem;}
+.service-card{
+  background:var(--card);
+  padding:3rem;
+  position:relative;
+  overflow:hidden;
+  transition:background 0.3s;
+}
+.service-card:hover{background:#1a1a1a;}
+.service-accent{
+  position:absolute;
+  top:0;left:0;
+  width:3px;height:0;
+  background:var(--accent);
+  transition:height 0.4s cubic-bezier(0.16,1,0.3,1);
+}
+.service-card:hover .service-accent{height:100%;}
+.service-label{font-size:0.62rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:1.5rem;}
+.service-name{font-family:var(--font-display);font-weight:800;font-size:2.5rem;letter-spacing:-0.03em;line-height:1;margin-bottom:0.4rem;}
+.service-price{font-family:var(--font-serif);font-style:italic;font-size:1.1rem;color:var(--accent);margin-bottom:2.5rem;}
+.service-list{list-style:none;display:flex;flex-direction:column;gap:0.8rem;margin-bottom:2.5rem;}
+.service-list li{font-size:0.82rem;color:var(--muted);display:flex;align-items:center;gap:0.75rem;line-height:1.5;}
+.service-list li::before{content:'';width:16px;height:0.5px;background:var(--accent);flex-shrink:0;}
+.service-footer{font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);opacity:0.5;padding-top:2rem;border-top:0.5px solid var(--border);}
+
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:8rem;align-items:center;margin-top:3rem;}
+.about-heading{font-family:var(--font-display);font-weight:800;font-size:clamp(2rem,4vw,4rem);letter-spacing:-0.03em;line-height:0.95;margin-bottom:2rem;}
+.about-heading em{font-family:var(--font-serif);font-style:italic;font-weight:400;color:var(--accent);}
+.about-left p{font-size:0.92rem;color:var(--muted);line-height:1.9;margin-bottom:1.25rem;}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;}
+.stat{background:var(--card);padding:2.5rem 2rem;position:relative;overflow:hidden;}
+.stat::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform 0.4s ease;}
+.stat:hover::after{transform:scaleX(1);}
+.stat-num{font-family:var(--font-display);font-weight:800;font-size:3.5rem;letter-spacing:-0.04em;color:var(--accent);line-height:1;margin-bottom:0.4rem;}
+.stat-lbl{font-size:0.65rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);}
+
+.contact-section{text-align:center;padding:10rem 3rem;position:relative;z-index:1;}
+.contact-section .section-tag{justify-content:center;}
+.contact-section .section-tag::before{display:none;}
+.contact-heading{font-family:var(--font-display);font-weight:800;font-size:clamp(3.5rem,8vw,9rem);letter-spacing:-0.04em;line-height:0.9;margin-bottom:2rem;}
+.contact-heading em{font-family:var(--font-serif);font-style:italic;font-weight:400;color:var(--accent);font-size:0.9em;}
+.contact-sub{font-size:0.9rem;color:var(--muted);margin-bottom:3rem;}
+.contact-btn{
+  display:inline-flex;align-items:center;gap:0.75rem;
+  font-family:var(--font-display);font-weight:700;font-size:0.8rem;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--bg);background:var(--accent);text-decoration:none;padding:1.1rem 2.5rem;transition:all 0.25s;
+}
+.contact-btn:hover{background:var(--white);transform:translateY(-3px);}
+
+footer{
+  padding:2rem 3rem;
+  border-top:0.5px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+  position:relative;z-index:1;
+}
+.footer-brand{font-family:var(--font-display);font-weight:800;font-size:0.9rem;letter-spacing:-0.01em;color:var(--muted);}
+.footer-brand span{color:var(--accent);}
+.footer-copy{font-size:0.65rem;letter-spacing:0.1em;color:var(--muted);opacity:0.4;}
+
+@keyframes reveal{from{opacity:0;}to{opacity:1;}}
+@keyframes slideUp{from{opacity:0;transform:translateY(100%);}to{opacity:1;transform:translateY(0);}}
+@keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+.fade-in{opacity:0;transform:translateY(28px);transition:opacity 0.8s ease,transform 0.8s ease;}
+.fade-in.visible{opacity:1;transform:translateY(0);}
+
+@media(max-width:768px){
+  body{cursor:auto;}
+  .cursor,.cursor-ring{display:none;}
+  nav{padding:1.25rem 1.5rem;}
+  .nav-links{display:none;}
+  .hero{padding:6rem 1.5rem 4rem;}
+  .hero-title{font-size:clamp(3rem,13vw,5rem);}
+  .hero-bottom{flex-direction:column;gap:1.5rem;align-items:flex-start;margin-top:2rem;}
+  .hero-desc{max-width:100%;font-size:0.85rem;}
+  .hero-cta{width:100%;justify-content:center;padding:1rem;}
+  .main{padding:5rem 1.5rem;}
+  .work-header{flex-direction:column;gap:1rem;align-items:flex-start;margin-bottom:2.5rem;}
+  .work-note{text-align:left;max-width:100%;}
+  .work-grid{grid-template-columns:1fr;grid-template-rows:auto;}
+  .work-card:first-child{grid-row:auto;min-height:260px;}
+  .work-card:not(:first-child){min-height:200px;}
+  .work-card-num{font-size:8rem;}
+  .services-grid{grid-template-columns:1fr;}
+  .service-card{padding:2rem;}
+  .service-name{font-size:2rem;}
+  .about-grid{grid-template-columns:1fr;gap:3rem;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .stat{padding:1.75rem 1.25rem;}
+  .stat-num{font-size:2.5rem;}
+  .contact-section{padding:6rem 1.5rem;}
+  .contact-heading{font-size:clamp(3rem,13vw,5rem);}
+  .contact-btn{width:100%;justify-content:center;font-size:0.7rem;padding:1rem 1.5rem;}
+  footer{flex-direction:column;gap:0.5rem;text-align:center;padding:1.5rem;}
+  .marquee-item{font-size:0.6rem;padding:0 1.5rem;gap:1.25rem;}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<canvas id="bg"></canvas>
+
+<nav>
+  <a href="#" class="nav-logo">Built<span>By</span>Juliano</a>
+  <ul class="nav-links">
+    <li><a href="#work">Work</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<section class="hero" id="home">
+  <div class="hero-eyebrow">
+    <div class="eyebrow-line"></div>
+    Shopify Store Design
+  </div>
+  <h1 class="hero-title">
+    <span class="line">Stores That</span>
+    <span class="line"><span class="highlight">Actually</span></span>
+    <span class="line">Convert.</span>
+  </h1>
+  <div class="hero-bottom">
+    <p class="hero-desc">Custom Shopify stores built for clothing brands, skincare lines, and lifestyle businesses that refuse to look generic.</p>
+    <a href="#work" class="hero-cta">See the work →</a>
+  </div>
+</section>
+
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">Custom Design<span class="marquee-dot"></span>Zero Templates<span class="marquee-dot"></span>5 Day Delivery<span class="marquee-dot"></span>100% Custom Code<span class="marquee-dot"></span>Mobile First<span class="marquee-dot"></span>Brand Forward<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Custom Design<span class="marquee-dot"></span>Zero Templates<span class="marquee-dot"></span>5 Day Delivery<span class="marquee-dot"></span>100% Custom Code<span class="marquee-dot"></span>Mobile First<span class="marquee-dot"></span>Brand Forward<span class="marquee-dot"></span></span>
+  </div>
+</div>
+
+<section class="main" id="work">
+  <div class="section-tag fade-in">Selected Work</div>
+  <div class="work-header fade-in">
+    <h2 class="work-heading">The Work<br><em>Speaks.</em></h2>
+    <p class="work-note">Every store built from scratch. No shortcuts. No templates.</p>
+  </div>
+  <div class="work-grid fade-in">
+    <div class="work-card">
+      <div class="work-card-num">01</div>
+      <div class="work-card-content">
+        <div>
+          <p class="work-card-tag">Clothing Brand</p>
+          <h3 class="work-card-title">Dark Luxury</h3>
+        </div>
+        <div class="work-arrow">↗</div>
+      </div>
+    </div>
+    <div class="work-card">
+      <div class="work-card-num">02</div>
+      <div class="work-card-content">
+        <div>
+          <p class="work-card-tag">Skincare Brand</p>
+          <h3 class="work-card-title">Clean Modern</h3>
+        </div>
+        <div class="work-arrow">↗</div>
+      </div>
+    </div>
+    <div class="work-card">
+      <div class="work-card-num">03</div>
+      <div class="work-card-content">
+        <div>
+          <p class="work-card-tag">Lifestyle Brand</p>
+          <h3 class="work-card-title">Bold Editorial</h3>
+        </div>
+        <div class="work-arrow">↗</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="main services-section" id="services">
+  <div class="section-tag fade-in">What I Build</div>
+  <h2 class="work-heading fade-in">Services</h2>
+  <div class="services-grid fade-in">
+    <div class="service-card">
+      <div class="service-accent"></div>
+      <p class="service-label">Standard Package</p>
+      <h3 class="service-name">Store Build</h3>
+      <p class="service-price">Starting at $175</p>
+      <ul class="service-list">
+        <li>Fully custom Shopify store design</li>
+        <li>Homepage and 5 core pages</li>
+        <li>Custom coded sections</li>
+        <li>Mobile responsive layout</li>
+        <li>2 rounds of revisions</li>
+      </ul>
+      <p class="service-footer">5 Day Delivery</p>
+    </div>
+    <div class="service-card">
+      <div class="service-accent"></div>
+      <p class="service-label">Premium Package</p>
+      <h3 class="service-name">Full Brand</h3>
+      <p class="service-price">Starting at $375</p>
+      <ul class="service-list">
+        <li>Everything in Standard</li>
+        <li>Advanced custom sections</li>
+        <li>Full page lineup — all core pages</li>
+        <li>Conversion focused layout</li>
+        <li>3 rounds of revisions</li>
+      </ul>
+      <p class="service-footer">5 Day Delivery</p>
+    </div>
+  </div>
+</section>
+
+<section class="main" id="about">
+  <div class="section-tag fade-in">About</div>
+  <div class="about-grid">
+    <div class="about-left fade-in">
+      <h2 class="about-heading">Built<br>with <em>Intent.</em></h2>
+      <p>I build premium Shopify stores for emerging brands that want to look credible from day one. Every store is designed with intention — clean layouts, custom code, and a brand-forward aesthetic that converts visitors into customers.</p>
+      <p>I specialize in clothing brands, skincare, accessories, and lifestyle businesses. If you're serious about how your brand shows up online, let's build something worth looking at.</p>
+    </div>
+    <div class="stats-grid fade-in">
+      <div class="stat"><p class="stat-num">5</p><p class="stat-lbl">Day Delivery</p></div>
+      <div class="stat"><p class="stat-num">0</p><p class="stat-lbl">Templates Used</p></div>
+      <div class="stat"><p class="stat-num">2</p><p class="stat-lbl">Service Tiers</p></div>
+      <div class="stat"><p class="stat-num">100%</p><p class="stat-lbl">Custom Code</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="contact-section" id="contact">
+  <div class="section-tag">Let's Talk</div>
+  <h2 class="contact-heading fade-in">Ready<br>to <em>Build?</em></h2>
+  <p class="contact-sub fade-in">Send your brand details and let's get to work.</p>
+  <a href="mailto:hudson.juliano@gmail.com" class="contact-btn fade-in">hudson.juliano@gmail.com →</a>
+</section>
+
+<footer>
+  <p class="footer-brand">Built<span>By</span>Juliano</p>
+  <p class="footer-copy">© 2026 BuiltByJuliano. All rights reserved.</p>
+</footer>
+
+<script>
+const cursor=document.getElementById('cursor');
+const ring=document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cursor.style.left=mx+'px';cursor.style.top=my+'px';
+});
+function animRing(){
+  rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;
+  ring.style.left=rx+'px';ring.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+}animRing();
+document.querySelectorAll('a,button,.work-card,.service-card,.stat').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cursor.style.width='20px';cursor.style.height='20px';ring.style.width='60px';ring.style.height='60px';});
+  el.addEventListener('mouseleave',()=>{cursor.style.width='10px';cursor.style.height='10px';ring.style.width='36px';ring.style.height='36px';});
+});
+
+const canvas=document.getElementById('bg');
+const ctx=canvas.getContext('2d');
+let W,H;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+resize();window.addEventListener('resize',resize);
+
+const COLS=14,ROWS=9;
+let t=0;
+
+function drawGrid(){
+  ctx.clearRect(0,0,W,H);
+  const cellW=W/COLS,cellH=H/ROWS;
+
+  for(let i=0;i<=COLS;i++){
+    for(let j=0;j<=ROWS;j++){
+      const wave=Math.sin(t*0.6+i*0.5+j*0.4)*18;
+      const wave2=Math.cos(t*0.4+j*0.6)*12;
+      const x=i*cellW+wave;
+      const y=j*cellH+wave2;
+
+      if(i<COLS&&j<ROWS){
+        const nx=(i+1)*cellW+Math.sin(t*0.6+(i+1)*0.5+j*0.4)*18;
+        const ny=j*cellH+Math.cos(t*0.4+j*0.6)*12;
+        const nx2=i*cellW+Math.sin(t*0.6+i*0.5+(j+1)*0.4)*18;
+        const ny2=(j+1)*cellH+Math.cos(t*0.4+(j+1)*0.6)*12;
+        const nx3=(i+1)*cellW+Math.sin(t*0.6+(i+1)*0.5+(j+1)*0.4)*18;
+        const ny3=(j+1)*cellH+Math.cos(t*0.4+(j+1)*0.6)*12;
+
+        const dist=Math.sqrt((i-COLS/2)**2+(j-ROWS/2)**2);
+        const pulse=Math.sin(t*0.5-dist*0.4)*0.5+0.5;
+        const isAccent=Math.sin(i*3.7+j*2.3+t*0.2)>0.92;
+
+        ctx.beginPath();
+        ctx.moveTo(x,y);ctx.lineTo(nx,ny);ctx.lineTo(nx3,ny3);ctx.lineTo(nx2,ny2);ctx.closePath();
+        if(isAccent){
+          ctx.fillStyle=`rgba(232,255,71,${0.025*pulse})`;
+        } else {
+          ctx.fillStyle=`rgba(240,237,232,${0.012*pulse})`;
+        }
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(x,y);ctx.lineTo(nx,ny);
+        ctx.strokeStyle=isAccent?`rgba(232,255,71,${0.12*pulse})`:`rgba(240,237,232,${0.06*pulse})`;
+        ctx.lineWidth=0.5;ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x,y);ctx.lineTo(nx2,ny2);
+        ctx.strokeStyle=`rgba(240,237,232,${0.06*pulse})`;
+        ctx.lineWidth=0.5;ctx.stroke();
+      }
+
+      const dotAccent=Math.sin(i*2.1+j*3.3+t*0.3)>0.88;
+      ctx.beginPath();
+      ctx.arc(x,y,dotAccent?1.5:0.8,0,Math.PI*2);
+      ctx.fillStyle=dotAccent?`rgba(232,255,71,0.5)`:`rgba(240,237,232,0.2)`;
+      ctx.fill();
+    }
+  }
+  t+=0.012;
+  requestAnimationFrame(drawGrid);
+}
+drawGrid();
+
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:0.1});
+document.querySelectorAll('.fade-in').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
